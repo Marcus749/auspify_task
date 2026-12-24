@@ -1,0 +1,243 @@
+# Import required libraries
+
+import pandas as pd
+import numpy as np
+
+# Import the Netflix dataset
+
+df = pd.read_csv("C:\\Users\\gyan1\\OneDrive\\Documents\\Downloads\\netflix.csv")
+
+# Display first 5 rows
+print(df.head())
+
+# Check number of rows and columns
+print(df.shape)
+print(df.columns)
+
+# Dataset information
+df.info()
+print(df.isnull().sum())
+
+
+
+
+
+# ============================================================
+# TASK 1: NETFLIX DATA CLEANING & PREPROCESSING
+# STEP 2 TO STEP 5
+# ============================================================
+
+
+# ------------------------------------------------------------
+# STEP 2: IDENTIFY MISSING AND DUPLICATE RECORDS
+# ------------------------------------------------------------
+
+print("========== STEP 2: MISSING VALUES & DUPLICATES ==========")
+
+# Check missing values in each column
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# Calculate total missing values
+print("\nTotal Missing Values:", df.isnull().sum().sum())
+
+# Identify duplicate records
+print("\nDuplicate Records:", df.duplicated().sum())
+
+# Check duplicate Netflix show IDs
+if "show_id" in df.columns:
+    print("Duplicate Show IDs:", df["show_id"].duplicated().sum())
+
+# Remove completely duplicated records
+df = df.drop_duplicates().copy()
+
+# Remove duplicate show IDs, keeping the first record
+if "show_id" in df.columns:
+    df = df.drop_duplicates(subset=["show_id"], keep="first").copy()
+
+
+# ------------------------------------------------------------
+# STEP 3: HANDLE NULL VALUES AND INCONSISTENT FORMATS
+# ------------------------------------------------------------
+
+print("\n========== STEP 3: DATA CLEANING ==========")
+
+# Clean inconsistent text formats and unwanted spaces
+string_columns = df.select_dtypes(
+    include=["object", "string"]
+).columns
+
+for col in string_columns:
+
+    df[col] = (
+        df[col]
+        .astype("string")
+        .str.replace("\u00a0", " ", regex=False)
+        .str.replace(r"\s+", " ", regex=True)
+        .str.strip()
+    )
+
+    # Convert empty strings into missing values
+    df[col] = df[col].replace("", pd.NA)
+
+
+# Remove rows where important information is missing
+required_columns = [
+    col for col in ["show_id", "title", "type"]
+    if col in df.columns
+]
+
+if required_columns:
+    df = df.dropna(subset=required_columns).copy()
+
+
+# Replace missing optional categorical information
+for col in ["director", "country", "rating", "listed_in"]:
+
+    if col in df.columns:
+        df[col] = df[col].fillna("Unknown")
+
+
+# Display remaining missing values
+print("\nMissing Values After Cleaning:")
+print(df.isnull().sum())
+
+print("\nTotal Missing Values After Cleaning:",
+      df.isnull().sum().sum())
+
+
+# ------------------------------------------------------------
+# STEP 4: TRANSFORM CATEGORICAL AND DATE-RELATED COLUMNS
+# ------------------------------------------------------------
+
+print("\n========== STEP 4: DATA TRANSFORMATION ==========")
+
+# Standardize content types
+if "type" in df.columns:
+
+    normalized_type = df["type"].str.casefold()
+
+    df["type"] = normalized_type.map({
+        "movie": "Movie",
+        "tv show": "TV Show"
+    }).fillna(df["type"])
+
+
+# Standardize rating formats
+if "rating" in df.columns:
+
+    df["rating"] = (
+        df["rating"]
+        .str.upper()
+        .replace({"UNKNOWN": "Unknown"})
+    )
+
+
+# Convert date_added into datetime format
+if "date_added" in df.columns:
+
+    df["date_added"] = pd.to_datetime(
+        df["date_added"],
+        format="%m/%d/%Y",
+        errors="coerce"
+    )
+
+
+# Extract numerical duration and its unit
+if "duration" in df.columns:
+
+    duration_parts = (
+        df["duration"]
+        .str.lower()
+        .str.extract(r"^\s*(\d+)\s*(min|seasons?)\s*$")
+    )
+
+    # Create numerical duration column
+    df["duration_value"] = pd.to_numeric(
+        duration_parts[0],
+        errors="coerce"
+    ).astype("Int64")
+
+    # Create duration unit column
+    df["duration_unit"] = (
+        duration_parts[1]
+        .replace({"seasons": "season"})
+    )
+
+
+# Convert categorical columns into category data type
+for col in ["type", "rating", "duration_unit"]:
+
+    if col in df.columns:
+        df[col] = df[col].astype("category")
+
+
+# ------------------------------------------------------------
+# STEP 5: CREATE A CLEAN DATASET FOR FURTHER ANALYSIS
+# ------------------------------------------------------------
+
+print("\n========== STEP 5: FEATURE ENGINEERING ==========")
+
+
+# Function to count comma-separated values
+def count_labels(value):
+
+    if pd.isna(value) or str(value).strip().casefold() in ("", "unknown"):
+        return pd.NA
+
+    return len([
+        item for item in str(value).split(",")
+        if item.strip()
+    ])
+
+
+# Count the number of genres
+if "listed_in" in df.columns:
+
+    df["genre_count"] = (
+        df["listed_in"]
+        .apply(count_labels)
+        .astype("Int64")
+    )
+
+
+# Count the number of production countries
+if "country" in df.columns:
+
+    df["country_count"] = (
+        df["country"]
+        .apply(count_labels)
+        .astype("Int64")
+    )
+
+
+# ------------------------------------------------------------
+# FINAL DATASET VALIDATION
+# ------------------------------------------------------------
+
+print("\n========== FINAL DATASET SUMMARY ==========")
+
+print("\nDataset Shape:", df.shape)
+
+print("\nTotal Rows:", df.shape[0])
+
+print("Total Columns:", df.shape[1])
+
+print("Missing Values:", df.isnull().sum().sum())
+
+print("Duplicate Records:", df.duplicated().sum())
+
+print("\nFinal Column Names:")
+print(df.columns.tolist())
+
+print("\nFinal Dataset Preview:")
+print(df.head())
+
+
+# ------------------------------------------------------------
+# EXPORT CLEANED DATASET
+# ------------------------------------------------------------
+
+df.to_csv("netflix_cleaned.csv", index=False)
+
+print("\nCleaned Netflix Dataset Successfully Exported!")
