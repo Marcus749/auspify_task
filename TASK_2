@@ -1,0 +1,45 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Load Dataset
+df = pd.read_csv("C:\\Users\\gyan1\\OneDrive\\Documents\\Downloads\\internship.csv")
+
+# Step 1: Analyze Dataset
+print("Dataset Shape:", df.shape)
+print("\nDataset Statistics:\n", df.describe(include='all'))
+
+# Step 2: Content Distribution
+print("\nContent by Type:\n", df['type'].value_counts())
+
+# Step 3: Top Countries and Categories
+countries = df['country'].dropna().str.split(', ').explode()
+categories = df['listed_in'].dropna().str.split(', ').explode()
+
+print("\nTop 10 Countries:\n", countries.value_counts().head(10))
+print("\nTop 10 Categories:\n", categories.value_counts().head(10))
+
+# Step 4: Visualizations
+plt.figure(figsize=(15, 5))
+
+plt.subplot(1, 3, 1)
+df['type'].value_counts().plot(kind='bar', title='Content by Type')
+
+plt.subplot(1, 3, 2)
+countries.value_counts().head(10).plot(kind='bar', title='Top Countries')
+
+plt.subplot(1, 3, 3)
+categories.value_counts().head(10).plot(kind='bar', title='Top Categories')
+
+plt.tight_layout()
+plt.show()
+
+# Step 5: Final Findings
+print("\n--- FINAL FINDINGS ---")
+print("Total Titles:", len(df))
+print("Total Movies:", (df['type'] == 'Movie').sum())
+print("Total TV Shows:", (df['type'] == 'TV Show').sum())
+print("Top Country:", countries.value_counts().idxmax())
+print("Top Category:", categories.value_counts().idxmax())
+
+print("\nAnalysis Completed Successfully!")
