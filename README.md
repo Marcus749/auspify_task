@@ -1,49 +1,69 @@
-# Netflix Dataset – Data Cleaning & Preprocessing
+# Netflix Dataset – Data Cleaning, Preprocessing & Analysis
 
 ## Project Overview
 
-This project prepares a Netflix titles dataset for further analysis using **Python** and **Pandas**. The workflow checks the raw data, identifies missing and duplicate records, standardizes inconsistent text, transforms date and categorical columns, creates additional analytical features, and exports a cleaned CSV file.
+This project focuses on cleaning, preprocessing, and analyzing a Netflix Movies and TV Shows dataset using **Python, Pandas, NumPy, and Matplotlib**.
 
-The supplied dataset contains information about Netflix movies and TV shows, including their titles, directors, countries, release years, ratings, durations, and genres.
+The project is divided into two tasks:
 
-## Objectives
+- **Task 1: Data Cleaning & Preprocessing** – Inspecting raw data, identifying missing and duplicate records, standardizing inconsistent formats, transforming columns, and creating analytical features.
+- **Task 2: Exploratory Data Analysis (EDA)** – Analyzing dataset statistics, studying content distribution, identifying top countries and categories, creating visualizations, and summarizing meaningful insights.
 
-- Load the Netflix CSV dataset into a Pandas DataFrame.
-- Inspect the dataset's structure and data types.
+The objective is to transform raw Netflix data into a clean and structured dataset and perform exploratory analysis to understand Netflix's content library.
+
+---
+
+## Project Objectives
+
+- Load and inspect the Netflix CSV dataset.
+- Understand dataset structure, dimensions, and data types.
 - Identify missing values and duplicate records.
-- Handle null values and inconsistent text formats where necessary.
-- Convert date and categorical columns into useful data types.
-- Create additional columns for analysis.
-- Export the cleaned dataset as a new CSV file.
+- Handle null values and inconsistent text formats.
+- Transform categorical and date-related columns.
+- Create additional analytical features.
+- Analyze Movies and TV Shows distribution.
+- Identify top countries and content categories.
+- Create visualizations for important metrics.
+- Summarize findings and extract meaningful insights.
+- Export the cleaned dataset for further analysis.
 
-## Tools and Libraries
+## Tools and Technologies
 
 | Tool / Library | Purpose |
 |---|---|
 | Python | Main programming language |
-| Pandas | Reading, inspecting, cleaning, and transforming tabular data |
-| NumPy | Numerical computing support; imported for data-analysis workflows |
-| Jupyter Notebook / Google Colab | Running and documenting the code |
+| Pandas | Data cleaning, manipulation, and analysis |
+| NumPy | Numerical computing support |
+| Matplotlib | Data visualization |
+| Jupyter Notebook / Google Colab | Running and documenting code |
 
-Install the required libraries:
+### Installation
 
 ```bash
-pip install pandas numpy
+pip install pandas numpy matplotlib
 ```
+
+---
+
+# Task 1: Netflix Data Cleaning & Preprocessing
+
+## Objective
+
+To clean and preprocess the Netflix dataset by identifying missing and duplicate records, handling inconsistent formats, transforming columns, and preparing a structured dataset for further analysis.
 
 ## Dataset Information
 
-**Input file:** `Dataset (1).csv`
+**Input File:** `Dataset (1).csv`
 
-The uploaded dataset contains **8,790 rows and 10 columns**.
+The supplied dataset contains **8,790 rows and 10 columns**.
 
 | Column | Description |
 |---|---|
 | `show_id` | Unique identifier for a Netflix title |
-| `type` | Content type: Movie or TV Show |
+| `type` | Movie or TV Show |
 | `title` | Title of the content |
 | `director` | Director name or names |
-| `country` | Country or countries associated with the title |
+| `country` | Country associated with the title |
 | `date_added` | Date the title was added to Netflix |
 | `release_year` | Original release year |
 | `rating` | Content rating |
@@ -54,126 +74,214 @@ The uploaded dataset contains **8,790 rows and 10 columns**.
 
 ### Step 1: Import the Dataset Using Pandas
 
-The CSV file is loaded into a Pandas DataFrame. The first few records, dataset dimensions, column names, and data types are inspected.
+- Load the CSV file using Pandas.
+- Preview the first five records.
+- Examine the dataset dimensions.
+- Inspect column names and data types.
 
-Main functions used:
-
-- `pd.read_csv()` – loads the CSV file.
-- `head()` – previews the first five records.
-- `shape` – returns the number of rows and columns.
-- `info()` – displays column names, non-null counts, and data types.
+**Main functions:** `pd.read_csv()`, `head()`, `shape`, `info()`.
 
 ### Step 2: Identify Missing and Duplicate Records
 
-The dataset is checked for missing values and duplicate records.
+- Check missing values in each column.
+- Identify completely duplicated records.
+- Check duplicate identifiers in `show_id`.
+- Remove duplicate rows if found.
 
-Main functions used:
-
-- `isnull().sum()` – counts missing values in each column.
-- `duplicated().sum()` – counts completely duplicated rows.
-- `drop_duplicates()` – removes duplicate rows, if any are found.
-
-The `show_id` column is also checked for duplicate identifiers. In this supplied dataset, no duplicate identifiers were found.
+**Main functions:** `isnull().sum()`, `duplicated().sum()`, `drop_duplicates()`.
 
 ### Step 3: Handle Null Values and Inconsistent Formats
 
-Text columns are standardized by replacing non-breaking spaces, reducing repeated whitespace, and removing leading or trailing spaces. Empty text values are treated as missing values.
+- Standardize text values.
+- Remove unwanted spaces.
+- Replace non-breaking spaces.
+- Handle missing optional descriptive values where necessary.
+- Check required identifying fields.
 
-Required identifying fields (`show_id`, `title`, and `type`) are checked before records are used. Missing optional descriptive values in `director`, `country`, `rating`, and `listed_in` are labeled `Unknown` when necessary.
-
-This dataset has no missing values in its original columns, so no original records need to be removed or imputed for missing data. One title containing unwanted trailing whitespace is standardized.
+The supplied dataset contains no missing values in its original columns and no duplicate records.
 
 ### Step 4: Transform Categorical and Date-Related Columns
 
-- Standardize the `type` values as `Movie` or `TV Show`.
-- Normalize the text in the `rating` column.
-- Convert `date_added` from text into a Pandas datetime value using the `%m/%d/%Y` format.
-- Extract the numeric amount and unit from `duration` (for example, `90 min` becomes `90` and `min`; `2 Seasons` becomes `2` and `season`).
-- Convert suitable columns such as `type`, `rating`, and `duration_unit` to Pandas categorical data types.
+- Standardize `type` values.
+- Normalize the `rating` column.
+- Convert `date_added` into Pandas datetime format.
+- Extract numerical values and units from `duration`.
+- Convert suitable columns into categorical data types.
 
 ### Step 5: Create a Clean Dataset for Further Analysis
 
-Four analytical columns are added:
+Four additional analytical columns are created:
 
-| New column | Description |
+| New Column | Description |
 |---|---|
 | `duration_value` | Numeric duration value |
-| `duration_unit` | Duration unit: `min` or `season` |
-| `genre_count` | Number of genre labels listed for the title |
-| `country_count` | Number of countries listed for the title |
+| `duration_unit` | Duration unit (min or season) |
+| `genre_count` | Number of genre labels |
+| `country_count` | Number of countries listed |
 
-The processed DataFrame is exported to `netflix_cleaned.csv` using `to_csv()`.
+Export the processed dataset using `to_csv()`.
 
-## Results
+**Output File:** `netflix_cleaned.csv`
 
-The checks on the supplied input dataset returned the following results:
+## Task 1: Results
 
 | Check | Result |
 |---|---:|
-| Original rows | 8,790 |
-| Original columns | 10 |
-| Missing values in original dataset | 0 |
-| Completely duplicated rows | 0 |
-| Duplicate `show_id` values | 0 |
-| Invalid `date_added` values after date conversion | 0 |
-| Duration values not matching the expected format | 0 |
+| Original Rows | 8,790 |
+| Original Columns | 10 |
+| Missing Values | 0 |
+| Duplicate Rows | 0 |
+| Duplicate `show_id` Values | 0 |
+| Invalid Dates | 0 |
+| Invalid Duration Formats | 0 |
+| Final Rows | 8,790 |
+| Final Columns | 14 |
 
-After adding the four analytical features, the expected cleaned dataset contains **8,790 rows and 14 columns**. Because the supplied dataset already has no null or duplicate records, the cleaning process does not need to delete any rows or fill any original missing values.
+The original records are preserved while four additional analytical features are created.
 
-## How to Run
+---
 
-1. Put `Dataset (1).csv` and the Python script or notebook in the same project folder.
-2. Install the libraries:
+# Task 2: Netflix Data Analysis
 
-   ```bash
-   pip install pandas numpy
-   ```
+## Objective
 
-3. Run the Python script or execute the notebook cells in order, starting with the imports and dataset-loading step.
-4. The script saves the result as `netflix_cleaned.csv` in the working directory.
+To analyze the Netflix dataset and explore content distribution, top contributing countries, and popular content categories using Python, Pandas, and Matplotlib.
 
-If you are running the code in Google Colab, upload `Dataset (1).csv` first and update the input path to the uploaded file location if needed.
+## Task Workflow
+
+### Step 1: Analyze Dataset Structure and Statistics
+
+- Load the dataset using Pandas.
+- Examine the number of rows and columns.
+- Analyze dataset information and statistical summaries.
+
+**Main functions:** `shape`, `info()`, `describe()`.
+
+### Step 2: Study Content Distribution by Type
+
+- Analyze the distribution of Movies and TV Shows.
+- Calculate the total number of titles in each category.
+- Compare Movies and TV Shows.
+
+**Main function:** `value_counts()`.
+
+### Step 3: Identify Top Countries and Categories
+
+- Identify the top 10 countries producing Netflix content.
+- Find the most common content categories.
+- Analyze country and genre distribution.
+
+**Main functions:** `str.split()`, `explode()`, `value_counts()`.
+
+### Step 4: Create Visualizations for Key Metrics
+
+Create visualizations using Matplotlib to understand:
+
+- Content distribution by type.
+- Top 10 countries.
+- Top 10 content categories.
+
+**Main library:** `Matplotlib`.
+
+### Step 5: Summarize Findings
+
+- Calculate the total number of titles.
+- Compare Movies and TV Shows.
+- Identify the leading country.
+- Identify the most common category.
+- Present key findings from the analysis.
+
+## Task 2: Key Analysis Metrics
+
+| Metric | Description |
+|---|---|
+| Total Titles | Total number of Netflix titles |
+| Movies | Total number of Movies |
+| TV Shows | Total number of TV Shows |
+| Top Countries | Countries with the highest content counts |
+| Top Categories | Most common Netflix content categories |
+| Content Distribution | Comparison of Movies and TV Shows |
+
+## Visualizations
+
+The project includes three main visualizations:
+
+1. **Content by Type:** Comparison of Movies and TV Shows.
+2. **Top 10 Countries:** Countries with the highest number of titles.
+3. **Top 10 Categories:** Most frequently listed content categories.
+
+## Task 2: Key Learning Outcomes
+
+- Understanding dataset structure and statistical summaries.
+- Analyzing categorical data using Pandas.
+- Identifying trends and patterns in Netflix content.
+- Creating visualizations using Matplotlib.
+- Extracting meaningful insights from real-world datasets.
+
+---
+
+# How to Run the Project
+
+1. Download or place the Netflix CSV dataset in your project folder.
+2. Install the required Python libraries.
+
+```bash
+pip install pandas numpy matplotlib
+```
+
+3. Open the Python script or Jupyter Notebook.
+4. Update the dataset file path if necessary.
+5. Run Task 1 to clean and preprocess the raw dataset.
+6. Generate `netflix_cleaned.csv`.
+7. Run Task 2 using the cleaned dataset.
+8. Review the statistical results, visualizations, and final findings.
+
+---
 
 ## Project Structure
 
 ```text
-netflix-data-cleaning/
-├── Dataset (1).csv          # Original dataset
-├── README.md                # Project documentation
-├── netflix_data_cleaning.py # Python cleaning script (if included)
-└── netflix_cleaned.csv      # Generated cleaned dataset
+Netflix-Data-Analysis/
+│
+├── Dataset (1).csv
+│
+├── Task-1-Data-Cleaning/
+│   ├── netflix_data_cleaning.ipynb
+│   └── netflix_cleaned.csv
+│
+├── Task-2-Data-Analysis/
+│   └── netflix_analysis.ipynb
+│
+└── README.md
 ```
+
+---
 
 ## Skills Demonstrated
 
-- Python programming
-- Pandas DataFrame operations
-- Data inspection and profiling
-- Missing-value and duplicate checks
-- Text cleaning and standardization
-- Date and categorical data transformation
-- String extraction and feature engineering
-- CSV data export
+- Python Programming
+- Pandas DataFrame Operations
+- NumPy Fundamentals
+- Data Inspection and Profiling
+- Missing Value and Duplicate Detection
+- Data Cleaning and Standardization
+- Date and Categorical Data Transformation
+- Feature Engineering
+- Exploratory Data Analysis (EDA)
+- Statistical Analysis
+- Data Visualization
+- Data Interpretation and Reporting
+
+---
 
 ## Conclusion
 
-The Netflix dataset was inspected, standardized, transformed, and prepared for further analysis. The final output preserves the original records and columns while adding four useful analytical features. The cleaned file can be used for exploratory data analysis, visualization, and other downstream data-analysis tasks.
+This project demonstrates the complete data analytics workflow using a Netflix Movies and TV Shows dataset.
 
+In **Task 1**, the raw dataset is inspected, cleaned, standardized, and transformed into a structured dataset with four additional analytical features.
 
+In **Task 2**, exploratory data analysis is performed to understand content distribution, identify top countries and categories, and visualize important metrics.
 
+Together, these tasks demonstrate how Python libraries such as Pandas, NumPy, and Matplotlib can be used to transform raw data into meaningful insights and prepare datasets for further analysis.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+**Project Outcome:** A cleaned Netflix dataset and an exploratory analysis of Netflix's content library.
